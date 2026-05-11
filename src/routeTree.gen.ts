@@ -13,6 +13,7 @@ import { Route as UsersRouteImport } from './routes/users'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as OrdersRouteImport } from './routes/orders'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as KycRouteImport } from './routes/kyc'
 import { Route as CyclesRouteImport } from './routes/cycles'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
@@ -37,6 +38,11 @@ const PaymentsRoute = PaymentsRouteImport.update({
 const OrdersRoute = OrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KycRoute = KycRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/analytics': typeof AnalyticsRoute
   '/cycles': typeof CyclesRoute
   '/kyc': typeof KycRoute
+  '/messages': typeof MessagesRoute
   '/orders': typeof OrdersRoute
   '/payments': typeof PaymentsRoute
   '/products': typeof ProductsRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/analytics': typeof AnalyticsRoute
   '/cycles': typeof CyclesRoute
   '/kyc': typeof KycRoute
+  '/messages': typeof MessagesRoute
   '/orders': typeof OrdersRoute
   '/payments': typeof PaymentsRoute
   '/products': typeof ProductsRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/analytics': typeof AnalyticsRoute
   '/cycles': typeof CyclesRoute
   '/kyc': typeof KycRoute
+  '/messages': typeof MessagesRoute
   '/orders': typeof OrdersRoute
   '/payments': typeof PaymentsRoute
   '/products': typeof ProductsRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/cycles'
     | '/kyc'
+    | '/messages'
     | '/orders'
     | '/payments'
     | '/products'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/cycles'
     | '/kyc'
+    | '/messages'
     | '/orders'
     | '/payments'
     | '/products'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/cycles'
     | '/kyc'
+    | '/messages'
     | '/orders'
     | '/payments'
     | '/products'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   AnalyticsRoute: typeof AnalyticsRoute
   CyclesRoute: typeof CyclesRoute
   KycRoute: typeof KycRoute
+  MessagesRoute: typeof MessagesRoute
   OrdersRoute: typeof OrdersRoute
   PaymentsRoute: typeof PaymentsRoute
   ProductsRoute: typeof ProductsRoute
@@ -174,6 +187,13 @@ declare module '@tanstack/react-router' {
       path: '/orders'
       fullPath: '/orders'
       preLoaderRoute: typeof OrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kyc': {
@@ -229,6 +249,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnalyticsRoute: AnalyticsRoute,
   CyclesRoute: CyclesRoute,
   KycRoute: KycRoute,
+  MessagesRoute: MessagesRoute,
   OrdersRoute: OrdersRoute,
   PaymentsRoute: PaymentsRoute,
   ProductsRoute: ProductsRoute,
