@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import { AdminShell } from "@/components/layouts/AdminShell";
 
 function NotFoundComponent() {
   return (
@@ -119,7 +120,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <AdminShell />
     </QueryClientProvider>
   );
 }
