@@ -190,3 +190,131 @@ export const MEMBERSHIPS: Membership[] = [
 export const productBySlug = (slug: string) => PRODUCTS.find(p => p.slug === slug);
 export const userById = (id: string) => USERS.find(u => u.id === id);
 export const cycleById = (id: string) => CYCLES.find(c => c.id === id);
+
+// ============= EXTENSIONS =============
+
+export type RefundStatus = "requested" | "approved" | "processed" | "rejected";
+export interface Refund {
+  id: string;
+  userId: string;
+  orderId: string | null;
+  cycleId: string | null;
+  amount: number;
+  reason: string;
+  status: RefundStatus;
+  requestedAt: string;
+  processedAt: string | null;
+  method: PaymentMethod;
+}
+
+export type FraudSeverity = "low" | "medium" | "high";
+export type FraudStatus = "open" | "investigating" | "confirmed" | "dismissed";
+export interface FraudFlag {
+  id: string;
+  userId: string;
+  type: "multi-account" | "payment-anomaly" | "late-cascade" | "device-shared" | "velocity";
+  severity: FraudSeverity;
+  status: FraudStatus;
+  description: string;
+  detectedAt: string;
+  evidence: string[];
+}
+
+export type TicketStatus = "new" | "in-progress" | "waiting-customer" | "resolved" | "closed";
+export type TicketPriority = "low" | "normal" | "high" | "urgent";
+export interface SAVTicket {
+  id: string;
+  orderId: string;
+  userId: string;
+  subject: string;
+  description: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  createdAt: string;
+  updatedAt: string;
+  assignedTo: string | null;
+  messages: { author: string; body: string; at: string }[];
+}
+
+export type AdminRole = "super-admin" | "admin" | "ops" | "support" | "finance" | "moderator";
+export interface TeamMember {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: AdminRole;
+  active: boolean;
+  twoFA: boolean;
+  lastLogin: string;
+}
+
+export interface KYCDocument {
+  id: string;
+  userId: string;
+  type: "id-card" | "selfie" | "proof-address" | "income";
+  fileName: string;
+  uploadedAt: string;
+  status: KYCStatus;
+}
+
+export interface Promotion {
+  productSlug: string;
+  discountPct: number;
+  startsAt: string;
+  endsAt: string;
+}
+
+const isoX = (d: string) => new Date(d).toISOString();
+
+export const REFUNDS: Refund[] = [
+  { id: "rf_001", userId: "usr_002", orderId: "ord_003", cycleId: null, amount: 35000, reason: "Produit défectueux", status: "processed", requestedAt: isoX("2025-04-12"), processedAt: isoX("2025-04-15"), method: "wave" },
+  { id: "rf_002", userId: "usr_004", orderId: null, cycleId: "cyc_007", amount: 13000, reason: "Sortie cycle anticipée", status: "approved", requestedAt: isoX("2025-04-20"), processedAt: null, method: "orange-money" },
+  { id: "rf_003", userId: "usr_001", orderId: "ord_001", cycleId: null, amount: 22000, reason: "Erreur de commande", status: "requested", requestedAt: isoX("2025-05-01"), processedAt: null, method: "wave" },
+  { id: "rf_004", userId: "usr_005", orderId: "ord_002", cycleId: null, amount: 8500, reason: "Doublon paiement", status: "rejected", requestedAt: isoX("2025-04-18"), processedAt: isoX("2025-04-19"), method: "free-money" },
+];
+
+export const FRAUDS: FraudFlag[] = [
+  { id: "frd_001", userId: "usr_004", type: "late-cascade", severity: "high", status: "investigating", description: "3 retards consécutifs sur 30 jours", detectedAt: isoX("2025-04-22"), evidence: ["Trust score 40", "2 cycles abandonnés"] },
+  { id: "frd_002", userId: "usr_007", type: "multi-account", severity: "medium", status: "open", description: "Empreinte device partagée avec usr_004", detectedAt: isoX("2025-05-02"), evidence: ["IP 41.82.xx.xx", "Device hash identique"] },
+  { id: "frd_003", userId: "usr_002", type: "payment-anomaly", severity: "low", status: "dismissed", description: "Paiement depuis nouveau pays", detectedAt: isoX("2025-04-08"), evidence: ["Géoloc Mali"] },
+  { id: "frd_004", userId: "usr_004", type: "velocity", severity: "medium", status: "open", description: "5 tentatives de connexion en 2 min", detectedAt: isoX("2025-05-08"), evidence: ["IP rotation"] },
+];
+
+export const SAV_TICKETS: SAVTicket[] = [
+  { id: "sav_001", orderId: "ord_001", userId: "usr_006", subject: "Couleur incorrecte", description: "Reçu un hijab bleu au lieu de noir.", status: "new", priority: "normal", createdAt: isoX("2025-05-09"), updatedAt: isoX("2025-05-09"), assignedTo: null, messages: [{ author: "usr_006", body: "Couleur incorrecte reçue", at: isoX("2025-05-09") }] },
+  { id: "sav_002", orderId: "ord_002", userId: "usr_001", subject: "Bouton défectueux Air Fryer", description: "Bouton power ne répond plus.", status: "in-progress", priority: "high", createdAt: isoX("2025-05-04"), updatedAt: isoX("2025-05-08"), assignedTo: "tm_002", messages: [] },
+  { id: "sav_003", orderId: "ord_003", userId: "usr_002", subject: "Écouteurs grésillent", description: "Son de mauvaise qualité.", status: "waiting-customer", priority: "normal", createdAt: isoX("2025-04-30"), updatedAt: isoX("2025-05-05"), assignedTo: "tm_003", messages: [] },
+  { id: "sav_004", orderId: "ord_001", userId: "usr_006", subject: "Demande facture", description: "Besoin facture pour comptabilité.", status: "resolved", priority: "low", createdAt: isoX("2025-04-25"), updatedAt: isoX("2025-04-26"), assignedTo: "tm_003", messages: [] },
+  { id: "sav_005", orderId: "ord_002", userId: "usr_001", subject: "Livraison retardée", description: "Pas reçu après 10j.", status: "closed", priority: "urgent", createdAt: isoX("2025-04-15"), updatedAt: isoX("2025-04-22"), assignedTo: "tm_002", messages: [] },
+];
+
+export const TEAM: TeamMember[] = [
+  { id: "tm_001", firstName: "Admin", lastName: "Y'atous", email: "admin@yatous.sn", role: "super-admin", active: true, twoFA: true, lastLogin: isoX("2025-05-12") },
+  { id: "tm_002", firstName: "Khady", lastName: "Sow", email: "khady.sow@yatous.sn", role: "ops", active: true, twoFA: true, lastLogin: isoX("2025-05-11") },
+  { id: "tm_003", firstName: "Ibrahima", lastName: "Niang", email: "i.niang@yatous.sn", role: "support", active: true, twoFA: false, lastLogin: isoX("2025-05-10") },
+  { id: "tm_004", firstName: "Sokhna", lastName: "Gueye", email: "sokhna.g@yatous.sn", role: "finance", active: true, twoFA: true, lastLogin: isoX("2025-05-09") },
+  { id: "tm_005", firstName: "Mamadou", lastName: "Cissé", email: "m.cisse@yatous.sn", role: "moderator", active: false, twoFA: false, lastLogin: isoX("2025-04-28") },
+];
+
+export const KYC_DOCS: KYCDocument[] = [
+  { id: "doc_001", userId: "usr_001", type: "id-card", fileName: "CNI_recto.jpg", uploadedAt: isoX("2024-08-10"), status: "verified" },
+  { id: "doc_002", userId: "usr_001", type: "selfie", fileName: "selfie.jpg", uploadedAt: isoX("2024-08-10"), status: "verified" },
+  { id: "doc_003", userId: "usr_004", type: "id-card", fileName: "CNI_recto.jpg", uploadedAt: isoX("2025-01-08"), status: "pending" },
+  { id: "doc_004", userId: "usr_004", type: "selfie", fileName: "selfie.jpg", uploadedAt: isoX("2025-01-08"), status: "pending" },
+  { id: "doc_005", userId: "usr_007", type: "id-card", fileName: "passeport.jpg", uploadedAt: isoX("2025-04-26"), status: "pending" },
+  { id: "doc_006", userId: "usr_006", type: "id-card", fileName: "CNI.jpg", uploadedAt: isoX("2024-03-01"), status: "verified" },
+  { id: "doc_007", userId: "usr_006", type: "proof-address", fileName: "facture_senelec.pdf", uploadedAt: isoX("2025-01-15"), status: "verified" },
+  { id: "doc_008", userId: "usr_006", type: "income", fileName: "bulletin_paie.pdf", uploadedAt: isoX("2025-01-30"), status: "verified" },
+];
+
+export const PROMOTIONS: Promotion[] = [
+  { productSlug: "ecouteurs-bt-pro", discountPct: 15, startsAt: isoX("2025-05-01"), endsAt: isoX("2025-05-31") },
+  { productSlug: "powerbank-20000", discountPct: 20, startsAt: isoX("2025-05-05"), endsAt: isoX("2025-05-20") },
+];
+
+export const orderById = (id: string) => ORDERS.find(o => o.id === id);
+export const ticketsByOrder = (orderId: string) => SAV_TICKETS.filter(t => t.orderId === orderId);
+export const refundsByUser = (userId: string) => REFUNDS.filter(r => r.userId === userId);
+export const fraudsByUser = (userId: string) => FRAUDS.filter(f => f.userId === userId);
+export const docsByUser = (userId: string) => KYC_DOCS.filter(d => d.userId === userId);
+export const promoBySlug = (slug: string) => PROMOTIONS.find(p => p.productSlug === slug);

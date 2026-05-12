@@ -10,25 +10,39 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as TeamRouteImport } from './routes/team'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SavRouteImport } from './routes/sav'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as MessagesRouteImport } from './routes/messages'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as KycRouteImport } from './routes/kyc'
 import { Route as CyclesRouteImport } from './routes/cycles'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UsersIdRouteImport } from './routes/users.$id'
+import { Route as OrdersIdRouteImport } from './routes/orders.$id'
 
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
   path: '/users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TeamRoute = TeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavRoute = SavRouteImport.update({
+  id: '/sav',
+  path: '/sav',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsRoute = ProductsRouteImport.update({
@@ -49,6 +63,11 @@ const OrdersRoute = OrdersRouteImport.update({
 const MessagesRoute = MessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KycRoute = KycRouteImport.update({
@@ -76,18 +95,27 @@ const UsersIdRoute = UsersIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => UsersRoute,
 } as any)
+const OrdersIdRoute = OrdersIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => OrdersRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/cycles': typeof CyclesRoute
   '/kyc': typeof KycRoute
+  '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
-  '/orders': typeof OrdersRoute
+  '/orders': typeof OrdersRouteWithChildren
   '/payments': typeof PaymentsRoute
   '/products': typeof ProductsRoute
+  '/sav': typeof SavRoute
   '/settings': typeof SettingsRoute
+  '/team': typeof TeamRoute
   '/users': typeof UsersRouteWithChildren
+  '/orders/$id': typeof OrdersIdRoute
   '/users/$id': typeof UsersIdRoute
 }
 export interface FileRoutesByTo {
@@ -95,12 +123,16 @@ export interface FileRoutesByTo {
   '/analytics': typeof AnalyticsRoute
   '/cycles': typeof CyclesRoute
   '/kyc': typeof KycRoute
+  '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
-  '/orders': typeof OrdersRoute
+  '/orders': typeof OrdersRouteWithChildren
   '/payments': typeof PaymentsRoute
   '/products': typeof ProductsRoute
+  '/sav': typeof SavRoute
   '/settings': typeof SettingsRoute
+  '/team': typeof TeamRoute
   '/users': typeof UsersRouteWithChildren
+  '/orders/$id': typeof OrdersIdRoute
   '/users/$id': typeof UsersIdRoute
 }
 export interface FileRoutesById {
@@ -109,12 +141,16 @@ export interface FileRoutesById {
   '/analytics': typeof AnalyticsRoute
   '/cycles': typeof CyclesRoute
   '/kyc': typeof KycRoute
+  '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
-  '/orders': typeof OrdersRoute
+  '/orders': typeof OrdersRouteWithChildren
   '/payments': typeof PaymentsRoute
   '/products': typeof ProductsRoute
+  '/sav': typeof SavRoute
   '/settings': typeof SettingsRoute
+  '/team': typeof TeamRoute
   '/users': typeof UsersRouteWithChildren
+  '/orders/$id': typeof OrdersIdRoute
   '/users/$id': typeof UsersIdRoute
 }
 export interface FileRouteTypes {
@@ -124,12 +160,16 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/cycles'
     | '/kyc'
+    | '/login'
     | '/messages'
     | '/orders'
     | '/payments'
     | '/products'
+    | '/sav'
     | '/settings'
+    | '/team'
     | '/users'
+    | '/orders/$id'
     | '/users/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -137,12 +177,16 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/cycles'
     | '/kyc'
+    | '/login'
     | '/messages'
     | '/orders'
     | '/payments'
     | '/products'
+    | '/sav'
     | '/settings'
+    | '/team'
     | '/users'
+    | '/orders/$id'
     | '/users/$id'
   id:
     | '__root__'
@@ -150,12 +194,16 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/cycles'
     | '/kyc'
+    | '/login'
     | '/messages'
     | '/orders'
     | '/payments'
     | '/products'
+    | '/sav'
     | '/settings'
+    | '/team'
     | '/users'
+    | '/orders/$id'
     | '/users/$id'
   fileRoutesById: FileRoutesById
 }
@@ -164,11 +212,14 @@ export interface RootRouteChildren {
   AnalyticsRoute: typeof AnalyticsRoute
   CyclesRoute: typeof CyclesRoute
   KycRoute: typeof KycRoute
+  LoginRoute: typeof LoginRoute
   MessagesRoute: typeof MessagesRoute
-  OrdersRoute: typeof OrdersRoute
+  OrdersRoute: typeof OrdersRouteWithChildren
   PaymentsRoute: typeof PaymentsRoute
   ProductsRoute: typeof ProductsRoute
+  SavRoute: typeof SavRoute
   SettingsRoute: typeof SettingsRoute
+  TeamRoute: typeof TeamRoute
   UsersRoute: typeof UsersRouteWithChildren
 }
 
@@ -181,11 +232,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UsersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/team': {
+      id: '/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof TeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sav': {
+      id: '/sav'
+      path: '/sav'
+      fullPath: '/sav'
+      preLoaderRoute: typeof SavRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products': {
@@ -214,6 +279,13 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/messages'
       preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kyc': {
@@ -251,8 +323,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UsersIdRouteImport
       parentRoute: typeof UsersRoute
     }
+    '/orders/$id': {
+      id: '/orders/$id'
+      path: '/$id'
+      fullPath: '/orders/$id'
+      preLoaderRoute: typeof OrdersIdRouteImport
+      parentRoute: typeof OrdersRoute
+    }
   }
 }
+
+interface OrdersRouteChildren {
+  OrdersIdRoute: typeof OrdersIdRoute
+}
+
+const OrdersRouteChildren: OrdersRouteChildren = {
+  OrdersIdRoute: OrdersIdRoute,
+}
+
+const OrdersRouteWithChildren =
+  OrdersRoute._addFileChildren(OrdersRouteChildren)
 
 interface UsersRouteChildren {
   UsersIdRoute: typeof UsersIdRoute
@@ -269,23 +359,16 @@ const rootRouteChildren: RootRouteChildren = {
   AnalyticsRoute: AnalyticsRoute,
   CyclesRoute: CyclesRoute,
   KycRoute: KycRoute,
+  LoginRoute: LoginRoute,
   MessagesRoute: MessagesRoute,
-  OrdersRoute: OrdersRoute,
+  OrdersRoute: OrdersRouteWithChildren,
   PaymentsRoute: PaymentsRoute,
   ProductsRoute: ProductsRoute,
+  SavRoute: SavRoute,
   SettingsRoute: SettingsRoute,
+  TeamRoute: TeamRoute,
   UsersRoute: UsersRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

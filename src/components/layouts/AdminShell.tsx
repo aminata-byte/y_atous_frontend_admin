@@ -1,7 +1,8 @@
-import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { Link, Outlet, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
   LayoutDashboard, Users, RefreshCcw, ShoppingBag, Wallet, Package,
   ShieldCheck, BarChart3, MessageSquare, Settings, Search, Bell,
+  LifeBuoy, UsersRound, LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -10,16 +11,20 @@ const NAV = [
   { to: "/users", icon: Users, label: "Utilisateurs" },
   { to: "/cycles", icon: RefreshCcw, label: "Cycles" },
   { to: "/orders", icon: ShoppingBag, label: "Commandes" },
+  { to: "/sav", icon: LifeBuoy, label: "SAV" },
   { to: "/payments", icon: Wallet, label: "Paiements" },
   { to: "/products", icon: Package, label: "Catalogue" },
   { to: "/kyc", icon: ShieldCheck, label: "KYC" },
   { to: "/analytics", icon: BarChart3, label: "Analytics" },
   { to: "/messages", icon: MessageSquare, label: "Messages" },
+  { to: "/team", icon: UsersRound, label: "Équipe" },
   { to: "/settings", icon: Settings, label: "Paramètres" },
 ] as const;
 
 export function AdminShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
+  const handleLogout = () => navigate({ to: "/login" });
 
   return (
     <div className="flex min-h-screen w-full bg-background">
@@ -54,16 +59,22 @@ export function AdminShell() {
             );
           })}
         </nav>
-        <div className="border-t border-border/60 p-4">
+        <div className="border-t border-border/60 p-4 space-y-3">
           <div className="flex items-center gap-3">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-hero-gradient text-xs font-bold text-primary-foreground">
               AD
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-semibold">Admin Y'atous</div>
               <div className="truncate text-xs text-muted-foreground">super-admin</div>
             </div>
           </div>
+          <button
+            onClick={handleLogout}
+            className="flex w-full items-center gap-2 rounded-2xl px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+          >
+            <LogOut className="h-4 w-4" /> Déconnexion
+          </button>
         </div>
       </aside>
 

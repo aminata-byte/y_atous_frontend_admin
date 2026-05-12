@@ -5,13 +5,16 @@ import { USERS } from "@/data/mock";
 import { Avatar, KYCBadge, TierBadge, TrustScoreBar } from "@/components/admin/Badges";
 import { fromNow } from "@/lib/format";
 
+// Marketplace = utilisateurs réellement inscrits (au moins KYC L1)
+const MARKETPLACE_USERS = USERS.filter(u => u.kycLevel >= 1);
+
 export const Route = createFileRoute("/users")({ component: UsersPage });
 
 function UsersPage() {
   const [q, setQ] = useState("");
   const [kyc, setKyc] = useState<string>("all");
 
-  const rows = useMemo(() => USERS.filter(u => {
+  const rows = useMemo(() => MARKETPLACE_USERS.filter(u => {
     if (kyc !== "all" && String(u.kycLevel) !== kyc) return false;
     if (!q) return true;
     const s = q.toLowerCase();
@@ -23,7 +26,7 @@ function UsersPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight">Utilisateurs</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{USERS.length} comptes enregistrés</p>
+          <p className="mt-1 text-sm text-muted-foreground">{MARKETPLACE_USERS.length} membres marketplace inscrits</p>
         </div>
         <button className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-card hover:opacity-90">
           + Nouvel utilisateur
@@ -39,7 +42,6 @@ function UsersPage() {
         <select value={kyc} onChange={e => setKyc(e.target.value)}
           className="h-10 rounded-full border border-border bg-card px-4 text-sm outline-none focus:border-primary">
           <option value="all">Tous les niveaux KYC</option>
-          <option value="0">Level 0 — Visiteur</option>
           <option value="1">Level 1 — Basique</option>
           <option value="2">Level 2 — Vérifié</option>
           <option value="3">Level 3 — Avancé</option>
