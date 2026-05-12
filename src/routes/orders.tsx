@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Download } from "lucide-react";
-import { ORDERS, userById, productBySlug, type OrderStatus } from "@/data/mock";
+import { ORDERS as ORDERS_INIT, userById, productBySlug, type OrderStatus } from "@/data/mock";
 import { OrderStatusBadge, MethodBadge, Avatar } from "@/components/admin/Badges";
 import { formatFCFA, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -16,8 +16,21 @@ const LABELS: Record<OrderStatus | "all", string> = {
 
 function OrdersPage() {
   const [f, setF] = useState<OrderStatus | "all">("all");
-  const rows = ORDERS.filter(o => f === "all" || o.status === f);
+  const [orders, setOrders] = useState(ORDERS_INIT);
+  const rows = orders.filter(o => f === "all" || o.status === f);
   const total = rows.reduce((s, o) => s + o.amount, 0);
+
+  const changeStatus = (id: string, status: OrderStatus) =>
+    setOrders(prev => prev.map(o => o.id === id ? { ...o, status, updatedAt: new Date().toISOString() } : o));
+
+  const exportCSV = () => {
+    const header = ["id", "userId", "productSlug", "type", "amount", "method", "status", "createdAt"].join(",");
+    const body = rows.map(o => [o.id, o.userId, o.productSlug, o.type, o.amount, o.paymentMethod, o.status, o.createdAt].join(",")).join("\n");
+    const blob = new Blob([header + "\n" + body], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = `commandes-${Date.now()}.csv`; a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-6">
@@ -26,14 +39,14 @@ function OrdersPage() {
           <h1 className="font-display text-3xl font-bold tracking-tight">Commandes</h1>
           <p className="mt-1 text-sm text-muted-foreground">{rows.length} commandes · {formatFCFA(total)}</p>
         </div>
-        <button className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold hover:bg-secondary">
+        <button onClick={exportCSV} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold hover:bg-secondary">
           <Download className="h-4 w-4" /> Exporter CSV
         </button>
       </header>
 
       <nav className="flex flex-wrap gap-1 rounded-2xl border border-border/60 bg-card p-1 shadow-card w-fit">
         {STATUSES.map(k => {
-          const c = k === "all" ? ORDERS.length : ORDERS.filter(o => o.status === k).length;
+          const c = k === "all" ? orders.length : orders.filter(o => o.status === k).length;
           return (
             <button key={k} onClick={() => setF(k)} className={cn(
               "rounded-xl px-3 py-1.5 text-sm font-medium transition",
@@ -57,6 +70,7 @@ function OrdersPage() {
                 <th className="px-4 py-3 text-left">Méthode</th>
                 <th className="px-4 py-3 text-left">Statut</th>
                 <th className="px-4 py-3 text-left">Mis à jour</th>
+                <th className="px-4 py-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
@@ -65,16 +79,18 @@ function OrdersPage() {
                 const p = productBySlug(o.productSlug);
                 return (
                   <tr key={o.id} className="transition hover:bg-secondary/30">
-                    <td className="px-4 py-3 font-mono text-xs">{o.id}</td>
+                    <td className="px-4 py-3 font-mono text-xs">
+                      <Link to="/orders/$id" params={{ id: o.id }} className="hover:text-primary hover:underline">{o.id}</Link>
+                    </td>
                     <td className="px-4 py-3">
                       {u && (
-                        <div className="flex items-center gap-2.5">
+                        <Link to="/users/$id" params={{ id: u.id }} className="flex items-center gap-2.5 hover:text-primary">
                           <Avatar first={u.firstName} last={u.lastName} size={32} />
                           <div className="min-w-0">
                             <div className="truncate text-sm font-semibold">{u.firstName} {u.lastName}</div>
                             <div className="truncate text-xs text-muted-foreground">{u.phone}</div>
                           </div>
-                        </div>
+                        </Link>
                       )}
                     </td>
                     <td className="px-4 py-3">
@@ -86,8 +102,18 @@ function OrdersPage() {
                     </td>
                     <td className="px-4 py-3 text-right font-display font-bold tabular-nums">{formatFCFA(o.amount)}</td>
                     <td className="px-4 py-3"><MethodBadge method={o.paymentMethod} /></td>
-                    <td className="px-4 py-3"><OrderStatusBadge status={o.status} /></td>
+                    <td className="px-4 py-3">
+                      <select value={o.status} onChange={e => changeStatus(o.id, e.target.value as OrderStatus)}
+                        className="h-8 rounded-full border border-border bg-background px-2 text-xs font-semibold outline-none focus:border-primary">
+                        {(["pending","paid","processing","shipped","delivered","cancelled"] as OrderStatus[]).map(s => <option key={s} value={s}>{LABELS[s]}</option>)}
+                      </select>
+                    </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">{formatDate(o.updatedAt)}</td>
+                    <td className="px-4 py-3 text-right">
+                      <Link to="/orders/$id" params={{ id: o.id }} className="rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold transition hover:bg-primary hover:text-primary-foreground">
+                        Voir →
+                      </Link>
+                    </td>
                   </tr>
                 );
               })}
