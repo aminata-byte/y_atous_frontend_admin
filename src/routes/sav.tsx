@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { LifeBuoy, AlertCircle, Clock } from "lucide-react";
-import { SAV_TICKETS, userById, orderById, productBySlug, type TicketStatus, type SAVTicket } from "@/data/mock";
+import { LifeBuoy, AlertCircle, Clock, X } from "lucide-react";
+import { SAV_TICKETS, USERS, ORDERS, userById, orderById, productBySlug, type TicketStatus, type TicketPriority, type SAVTicket } from "@/data/mock";
 import { Avatar } from "@/components/admin/Badges";
 import { fromNow } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,7 @@ const PRIO: Record<SAVTicket["priority"], string> = {
 function SAVPage() {
   const [tickets, setTickets] = useState(SAV_TICKETS);
   const [drag, setDrag] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   const move = (id: string, status: TicketStatus) =>
     setTickets(prev => prev.map(t => t.id === id ? { ...t, status, updatedAt: new Date().toISOString() } : t));
@@ -39,7 +40,7 @@ function SAVPage() {
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{tickets.length} tickets · vue Kanban (glisser-déposer)</p>
         </div>
-        <button className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-card hover:opacity-90">
+        <button onClick={() => setOpen(true)} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-card hover:opacity-90">
           + Nouveau ticket
         </button>
       </header>
@@ -105,6 +106,88 @@ function SAVPage() {
           );
         })}
       </div>
+
+      {open && (
+        <NewTicketModal
+          onClose={() => setOpen(false)}
+          onCreate={(t) => { setTickets(prev => [t, ...prev]); setOpen(false); }}
+        />
+      )}
+    </div>
+  );
+}
+
+function NewTicketModal({ onClose, onCreate }: { onClose: () => void; onCreate: (t: SAVTicket) => void }) {
+  const [userId, setUserId] = useState(USERS[0]?.id ?? "");
+  const [orderId, setOrderId] = useState("");
+  const [subject, setSubject] = useState("");
+  const [description, setDescription] = useState("");
+  const [priority, setPriority] = useState<TicketPriority>("normal");
+
+  const userOrders = ORDERS.filter(o => o.userId === userId);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!subject || !userId) return;
+    const now = new Date().toISOString();
+    onCreate({
+      id: "T" + Math.random().toString(36).slice(2, 7).toUpperCase(),
+      userId, orderId: orderId || (userOrders[0]?.id ?? ""),
+      subject, description, status: "new", priority,
+      createdAt: now, updatedAt: now, assignedTo: null, messages: [],
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4" onClick={onClose}>
+      <form onSubmit={submit} onClick={e => e.stopPropagation()}
+        className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-card">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-display text-xl font-bold">Nouveau ticket SAV</h2>
+          <button type="button" onClick={onClose} className="rounded-full p-1 hover:bg-secondary"><X className="h-4 w-4" /></button>
+        </div>
+        <div className="space-y-3">
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Client *</span>
+            <select value={userId} onChange={e => { setUserId(e.target.value); setOrderId(""); }}
+              className="h-10 rounded-xl border border-border bg-background px-3 outline-none focus:border-primary">
+              {USERS.map(u => <option key={u.id} value={u.id}>{u.firstName} {u.lastName} · {u.phone}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Commande liée</span>
+            <select value={orderId} onChange={e => setOrderId(e.target.value)}
+              className="h-10 rounded-xl border border-border bg-background px-3 outline-none focus:border-primary">
+              <option value="">— Aucune —</option>
+              {userOrders.map(o => <option key={o.id} value={o.id}>{o.id} · {o.productSlug}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sujet *</span>
+            <input value={subject} onChange={e => setSubject(e.target.value)} required
+              className="h-10 rounded-xl border border-border bg-background px-3 outline-none focus:border-primary" />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Description</span>
+            <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3}
+              className="rounded-xl border border-border bg-background px-3 py-2 outline-none focus:border-primary" />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Priorité</span>
+            <select value={priority} onChange={e => setPriority(e.target.value as TicketPriority)}
+              className="h-10 rounded-xl border border-border bg-background px-3 outline-none focus:border-primary">
+              <option value="low">Basse</option>
+              <option value="normal">Normale</option>
+              <option value="high">Haute</option>
+              <option value="urgent">Urgente</option>
+            </select>
+          </label>
+        </div>
+        <div className="mt-6 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold hover:bg-secondary/70">Annuler</button>
+          <button type="submit" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">Créer le ticket</button>
+        </div>
+      </form>
     </div>
   );
 }
