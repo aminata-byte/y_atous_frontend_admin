@@ -123,11 +123,11 @@ function NewUserModal({ onClose, onCreate }: { onClose: () => void; onCreate: (u
     const id = "U" + Math.random().toString(36).slice(2, 8).toUpperCase();
     onCreate({
       id, firstName, lastName, phone, email, city, region: "",
-      birthDate: "", joinedAt: new Date().toISOString(),
+      avatar: null, birthDate: null, joinedAt: new Date().toISOString(),
       kycLevel, tier: "Bronze", trustScore: 50,
       kyc: { status: "pending", verifiedAt: null },
-      stats: { cyclesCompleted: 0, cyclesActive: 0, paymentsOnTime: 0, paymentsLate: 0 },
-    } as typeof INITIAL_USERS[number]);
+      stats: { cyclesCompleted: 0, cyclesActive: 0, paymentsOnTime: 0, paymentsLate: 0, cashOrders: 0 },
+    });
   };
 
   return (
